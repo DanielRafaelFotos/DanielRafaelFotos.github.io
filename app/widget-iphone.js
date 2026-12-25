@@ -3,8 +3,14 @@
 const CHAVE = "CHAVE_DO_APP"
 const BANCO = "https://fjrjkukfpwlawftscgil.supabase.co/rest/v1/rpc/widget_eventos"
 const PUBLICA = "sb_publishable_AykST1YsiXlZomHPE-PrQA_Ugl--2pP"
-// O toque roda o atalho "Abrir DR Films" (app Atalhos), que abre o app da Tela de Início.
-const SITE = "shortcuts://run-shortcut?name=" + encodeURIComponent("Abrir DR Films")
+// Endereço que o toque abre. O arquivo widget-link.json do site pode trocar sem mexer neste código.
+let SITE = "webapp://danielrafaelfotos.github.io/"
+try {
+  const q = new Request("https://danielrafaelfotos.github.io/app/widget-link.json")
+  q.timeoutInterval = 6
+  const u = (await q.loadJSON()).abrir
+  if (/^(webapp|https):\/\/danielrafaelfotos\.github\.io\//.test(u) || /^shortcuts:\/\/run-shortcut\?name=/.test(u)) SITE = u
+} catch (e) {}
 const LOGO = "https://danielrafaelfotos.github.io/favicon-daniel.png"
 const C = { fundo: new Color("#0a0a0a"), creme: new Color("#efe7bf"), texto: new Color("#f5f3ea"), fraco: new Color("#8f8a7a"), apagado: new Color("#4b483f"), faixa: new Color("#29271e") }
 const TIPO = { trab: new Color("#efe7bf"), comp: new Color("#83c5d6"), entr: new Color("#f0b45c"), ret: new Color("#b9a6ec") }
