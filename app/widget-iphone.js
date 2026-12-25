@@ -3,8 +3,8 @@
 const CHAVE = "CHAVE_DO_APP"
 const BANCO = "https://fjrjkukfpwlawftscgil.supabase.co/rest/v1/rpc/widget_eventos"
 const PUBLICA = "sb_publishable_AykST1YsiXlZomHPE-PrQA_Ugl--2pP"
-// webapp:// abre o app da Tela de Início. Se um dia parar de funcionar, troque por https://
-const SITE = "webapp://danielrafaelfotos.github.io/app/"
+// O toque roda o atalho "Abrir DR Films" (app Atalhos), que abre o app da Tela de Início.
+const SITE = "shortcuts://run-shortcut?name=" + encodeURIComponent("Abrir DR Films")
 const LOGO = "https://danielrafaelfotos.github.io/favicon-daniel.png"
 const C = { fundo: new Color("#0a0a0a"), creme: new Color("#efe7bf"), texto: new Color("#f5f3ea"), fraco: new Color("#8f8a7a"), apagado: new Color("#4b483f"), faixa: new Color("#29271e") }
 const TIPO = { trab: new Color("#efe7bf"), comp: new Color("#83c5d6"), entr: new Color("#f0b45c"), ret: new Color("#b9a6ec") }
