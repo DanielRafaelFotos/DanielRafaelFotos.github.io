@@ -23,6 +23,15 @@ header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:c
 header.solid{background:rgba(10,10,10,.88);backdrop-filter:blur(10px);padding:8px 36px;border-bottom:1px solid rgba(255,255,255,.06)}
 .brand img{height:54px;width:auto;transition:height .3s}
 header.solid .brand img{height:44px}
+.brand,.brand img,footer img{flex:none;max-width:none;object-fit:contain}
+/* A logo montada com as partes do próprio arquivo: símbolo e nome, cada um no seu tamanho */
+.logo{--h:52px;display:flex;align-items:center;gap:calc(var(--h)*.3)}
+.logo i{display:block;flex:none;background-repeat:no-repeat}
+.logo .sim{height:var(--h);aspect-ratio:612/499;background-size:391.99% auto;background-position:27.98% 85.15%}
+.logo .nom{width:calc(var(--h)*3.1);aspect-ratio:806/112;background-size:297.64% auto;background-position:82.42% 56.76%;padding:0}
+.logo::before{content:"";order:1;width:1px;height:calc(var(--h)*.8);background:rgba(239,231,191,.45)}.logo .nom{order:2}
+header.solid .logo{--h:44px}
+footer .logo{--h:78px;flex-direction:column;gap:16px;margin:0 auto 20px;width:max-content}footer .logo::before{display:none}
 .brand-text{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold)}
 nav{display:flex;align-items:center;gap:34px}
 nav a{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--wh);position:relative;padding:6px 0}
@@ -138,6 +147,7 @@ footer .links a:hover{color:var(--gold)}
   nav{position:fixed;inset:0 0 0 auto;width:78%;max-width:320px;background:#0d0d0d;flex-direction:column;justify-content:center;gap:28px;transform:translateX(100%);transition:transform .35s;border-left:1px solid var(--line)}
   nav.open{transform:none}
   .brand img{height:42px}
+  .logo,header.solid .logo{--h:42px}footer .logo{--h:72px}
   .hero .in{padding:110px 22px 80px}
   .hero::before{background:linear-gradient(0deg,rgba(0,0,0,.92) 10%,rgba(0,0,0,.35) 70%)}
   section{padding:70px 20px}
@@ -251,7 +261,8 @@ document.querySelector('meta[name=description]').content=C.seo.descricao||'';
 const og=document.createElement('meta');og.setAttribute('property','og:image');og.content=new URL(C.hero.foto,location.href).href;document.head.appendChild(og);
 const ogt=document.createElement('meta');ogt.setAttribute('property','og:title');ogt.content=C.seo.titulo||'';document.head.appendChild(ogt);
 if(C.marca.favicon){const l=document.createElement('link');l.rel='icon';l.href=C.marca.favicon;document.head.appendChild(l)}
-if(C.marca.logo){const i=el('img');i.src=C.marca.logo;i.alt=C.marca.nome||'Logo';$('brand').appendChild(i);const f=el('img');f.src=C.marca.logo;f.alt=C.marca.nome||'Logo';$('f-logo').appendChild(f)}
+if(/foto-s-marca-0\.png$/.test(C.marca.logo||''))['brand','f-logo'].forEach(id=>{const l=el('span','logo');l.setAttribute('role','img');l.setAttribute('aria-label',C.marca.nome||'Logo');['sim','nom'].forEach(k=>{const p=el('i',k);p.style.backgroundImage='url("'+C.marca.logo+'")';l.appendChild(p)});$(id).appendChild(l)});
+else if(C.marca.logo){const i=el('img');i.src=C.marca.logo;i.alt=C.marca.nome||'Logo';$('brand').appendChild(i);const f=el('img');f.src=C.marca.logo;f.alt=C.marca.nome||'Logo';$('f-logo').appendChild(f)}
 else{$('brand').appendChild(el('span','brand-text',C.marca.nome||''))}
 
 // Menu
