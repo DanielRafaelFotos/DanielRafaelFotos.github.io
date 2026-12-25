@@ -26,9 +26,8 @@ header.solid .brand img{height:44px}
 .brand,.brand img,footer img{flex:none;max-width:none;object-fit:contain}
 /* A logo montada com as partes do próprio arquivo: símbolo e nome, cada um no seu tamanho */
 .logo{--h:52px;display:flex;align-items:center;gap:calc(var(--h)*.3)}
-.logo i{display:block;flex:none;background-repeat:no-repeat}
-.logo .sim{height:var(--h);aspect-ratio:612/499;background-size:391.99% auto;background-position:27.98% 85.15%}
-.logo .nom{width:calc(var(--h)*3.1);aspect-ratio:806/112;background-size:297.64% auto;background-position:82.42% 56.76%;padding:0}
+.logo .sim.sim{height:var(--h);width:auto;margin:0}
+.logo .nom.nom{width:calc(var(--h)*3.1);height:auto;margin:0}
 .logo::before{content:"";order:1;width:1px;height:calc(var(--h)*.8);background:rgba(239,231,191,.45)}.logo .nom{order:2}
 header.solid .logo{--h:44px}
 footer .logo{--h:78px;flex-direction:column;gap:16px;margin:0 auto 20px;width:max-content}footer .logo::before{display:none}
@@ -261,7 +260,7 @@ document.querySelector('meta[name=description]').content=C.seo.descricao||'';
 const og=document.createElement('meta');og.setAttribute('property','og:image');og.content=new URL(C.hero.foto,location.href).href;document.head.appendChild(og);
 const ogt=document.createElement('meta');ogt.setAttribute('property','og:title');ogt.content=C.seo.titulo||'';document.head.appendChild(ogt);
 if(C.marca.favicon){const l=document.createElement('link');l.rel='icon';l.href=C.marca.favicon;document.head.appendChild(l)}
-if(/foto-s-marca-0\.png$/.test(C.marca.logo||''))['brand','f-logo'].forEach(id=>{const l=el('span','logo');l.setAttribute('role','img');l.setAttribute('aria-label',C.marca.nome||'Logo');['sim','nom'].forEach(k=>{const p=el('i',k);p.style.backgroundImage='url("'+C.marca.logo+'")';l.appendChild(p)});$(id).appendChild(l)});
+if(/foto-s-marca-0\.png$/.test(C.marca.logo||''))['brand','f-logo'].forEach(id=>{const l=el('span','logo');['sim','nom'].forEach(k=>{const p=el('img',k);p.src='fotos/logo-'+k+'.png';p.alt=k==='sim'?C.marca.nome||'Logo':'';l.appendChild(p)});$(id).appendChild(l)});
 else if(C.marca.logo){const i=el('img');i.src=C.marca.logo;i.alt=C.marca.nome||'Logo';$('brand').appendChild(i);const f=el('img');f.src=C.marca.logo;f.alt=C.marca.nome||'Logo';$('f-logo').appendChild(f)}
 else{$('brand').appendChild(el('span','brand-text',C.marca.nome||''))}
 
