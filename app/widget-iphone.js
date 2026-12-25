@@ -1,106 +1,158 @@
 // Calendário Daniel Rafael Films, para o app Scriptable.
-// Mostra os eventos do Calendário do iPhone.
-// Para escolher agendas: segure o widget, Editar Widget e, em Parameter, escreva os nomes separados por vírgula.
+// Este código tem a sua chave do widget: não mande para ninguém.
+const CHAVE = "CHAVE_DO_APP"
+const BANCO = "https://fjrjkukfpwlawftscgil.supabase.co/rest/v1/rpc/widget_eventos"
+const PUBLICA = "sb_publishable_AykST1YsiXlZomHPE-PrQA_Ugl--2pP"
 const SITE = "https://danielrafaelfotos.github.io/app/"
-const COR = { fundo: new Color("#0a0a0a"), creme: new Color("#efe7bf"), texto: new Color("#f5f3ea"), fraco: new Color("#8f8a7a"), evento: new Color("#454028") }
-const tam = config.widgetFamily || "large"
+const LOGO = "https://danielrafaelfotos.github.io/favicon-daniel.png"
+const C = { fundo: new Color("#0a0a0a"), creme: new Color("#efe7bf"), texto: new Color("#f5f3ea"), fraco: new Color("#8f8a7a"), apagado: new Color("#4b483f"), faixa: new Color("#29271e") }
+const TIPO = { trab: new Color("#efe7bf"), comp: new Color("#83c5d6"), entr: new Color("#f0b45c"), ret: new Color("#b9a6ec") }
+
+const fm = FileManager.local()
+const guardado = fm.joinPath(fm.libraryDirectory(), "drfilms-eventos.json")
+const imagem = fm.joinPath(fm.libraryDirectory(), "drfilms-logo.png")
+
+let eventos = []
+try {
+  const r = new Request(BANCO)
+  r.method = "POST"
+  r.timeoutInterval = 12
+  r.headers = { "Content-Type": "application/json", "apikey": PUBLICA }
+  r.body = JSON.stringify({ p_chave: CHAVE })
+  const lido = await r.loadJSON()
+  if (!Array.isArray(lido)) throw new Error("resposta inesperada")
+  eventos = lido
+  fm.writeString(guardado, JSON.stringify(eventos))
+} catch (e) {
+  if (fm.fileExists(guardado)) eventos = JSON.parse(fm.readString(guardado))
+}
+let logo = null
+try {
+  if (!fm.fileExists(imagem)) fm.writeImage(imagem, await new Request(LOGO).loadImage())
+  const x = new DrawContext()
+  x.size = new Size(120, 120)
+  x.opaque = false
+  x.respectScreenScale = true
+  x.drawImageInRect(fm.readImage(imagem), new Rect(-28, -28, 176, 176))
+  logo = x.getImage()
+} catch (e) {}
+
+const doisD = n => String(n).padStart(2, "0")
+const iso = d => d.getFullYear() + "-" + doisD(d.getMonth() + 1) + "-" + doisD(d.getDate())
+const agora = new Date()
+const hoje = iso(agora), amanha = iso(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1))
+const MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"]
+const SEMANA = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"]
+const cheios = new Set(eventos.map(e => e.d))
+
+const tam = config.widgetFamily || "medium"
 const grande = tam === "large" || tam === "extraLarge"
-const cel = grande ? 40 : 19, alt = grande ? 23 : 17, letra = grande ? 13 : 10
-
-const hoje = new Date()
-const ano = hoje.getFullYear(), mes = hoje.getMonth()
-const inicio = new Date(ano, mes, 1), fim = new Date(ano, mes + 1, 1)
-const dia0 = new Date(ano, mes, hoje.getDate())
-const daqui60 = new Date(ano, mes, hoje.getDate() + 60)
-
-let agendas = await Calendar.forEvents()
-const nomes = (args.widgetParameter || "").split(",").map(n => n.trim().toLowerCase()).filter(n => n)
-if (nomes.length) {
-  const so = agendas.filter(a => nomes.includes(a.title.toLowerCase()))
-  if (so.length) agendas = so
-}
-const doMes = await CalendarEvent.between(inicio, fim, agendas)
-const proximos = (await CalendarEvent.between(dia0, daqui60, agendas))
-  .filter(e => e.isAllDay || e.endDate >= hoje)
-  .sort((a, b) => a.startDate - b.startDate)
-
-const cheios = new Set()
-for (const e of doMes) {
-  const d = new Date(Math.max(e.startDate, inicio))
-  d.setHours(0, 0, 0, 0)
-  while (d < fim && (d < e.endDate || d.getTime() === new Date(e.startDate).setHours(0, 0, 0, 0))) {
-    cheios.add(d.getDate())
-    d.setDate(d.getDate() + 1)
-  }
-}
-
 const w = new ListWidget()
-w.backgroundColor = COR.fundo
+w.backgroundColor = C.fundo
 w.url = SITE
-w.setPadding(12, 12, 12, 12)
+w.setPadding(12, 14, 12, 14)
 
-function texto(onde, t, fonte, cor, linhas) {
+function texto(onde, t, fonte, cor) {
   const x = onde.addText(t)
   x.font = fonte
   x.textColor = cor
-  x.lineLimit = linhas || 1
+  x.lineLimit = 1
   return x
 }
 
 function calendario(onde) {
+  const primeiro = new Date(agora.getFullYear(), agora.getMonth(), 1)
+  const total = new Date(agora.getFullYear(), agora.getMonth() + 1, 0).getDate()
+  const semanas = Math.ceil((primeiro.getDay() + total) / 7)
+  const larg = grande ? 42 : tam === "small" ? 18 : 21, alt = grande ? 24 : semanas > 5 ? 16 : 18, letra = grande ? 14 : 10
   const c = onde.addStack()
   c.layoutVertically()
-  const nome = inicio.toLocaleDateString("pt-BR", { month: "long" })
-  texto(c, nome[0].toUpperCase() + nome.slice(1), new Font("Georgia-Bold", grande ? 20 : 13), COR.creme)
-  c.addSpacer(grande ? 6 : 3)
-  const linha = () => { const l = c.addStack(); l.layoutHorizontally(); return l }
-  const celula = (l, t, cor, fundo, forte) => {
-    const s = l.addStack()
-    s.size = new Size(cel, alt)
-    s.centerAlignContent()
-    s.cornerRadius = 5
-    if (fundo) s.backgroundColor = fundo
-    texto(s, t, forte ? Font.boldSystemFont(letra) : Font.systemFont(letra), cor).minimumScaleFactor = 0.7
+  const topo = c.addStack()
+  topo.centerAlignContent()
+  if (logo) {
+    const im = topo.addImage(logo)
+    im.imageSize = grande ? new Size(34, 34) : new Size(20, 20)
+    topo.addSpacer(6)
   }
-  const cab = linha()
-  for (const d of ["D", "S", "T", "Q", "Q", "S", "S"]) celula(cab, d, COR.fraco)
-  const total = new Date(ano, mes + 1, 0).getDate()
-  let l = linha()
-  for (let i = 0; i < inicio.getDay(); i++) celula(l, " ", COR.fraco)
-  for (let d = 1; d <= total; d++) {
-    if (d > 1 && new Date(ano, mes, d).getDay() === 0) l = linha()
-    const eHoje = d === hoje.getDate(), tem = cheios.has(d)
-    celula(l, String(d), eHoje ? COR.fundo : tem ? COR.creme : COR.texto, eHoje ? COR.creme : tem ? COR.evento : null, eHoje || tem)
+  texto(topo, MESES[agora.getMonth()], Font.semiboldSystemFont(grande ? 18 : 12), C.creme).minimumScaleFactor = 0.7
+  c.addSpacer(grande ? 6 : 2)
+  const celula = (l, t, cor, forte, fundo) => {
+    const s = l.addStack()
+    s.size = new Size(larg, alt)
+    s.centerAlignContent()
+    const b = s.addStack()
+    b.size = new Size(alt, alt)
+    b.centerAlignContent()
+    b.cornerRadius = alt / 2
+    if (fundo) b.backgroundColor = fundo
+    texto(b, t, forte ? Font.boldSystemFont(letra) : Font.mediumSystemFont(letra), cor).minimumScaleFactor = 0.6
+  }
+  const cab = c.addStack()
+  for (const d of ["D", "S", "T", "Q", "Q", "S", "S"]) celula(cab, d, C.fraco)
+  for (let s = 0; s < semanas; s++) {
+    const l = c.addStack()
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(agora.getFullYear(), agora.getMonth(), s * 7 + i + 1 - primeiro.getDay())
+      const k = iso(d), fora = d.getMonth() !== agora.getMonth(), tem = cheios.has(k)
+      if (k === hoje) celula(l, String(d.getDate()), C.fundo, true, C.creme)
+      else celula(l, String(d.getDate()), fora ? C.apagado : tem ? C.creme : C.texto, tem && !fora, tem && !fora ? C.faixa : null)
+    }
   }
 }
 
-function lista(onde, quantos) {
+function lista(onde, espaco) {
   const c = onde.addStack()
   c.layoutVertically()
-  texto(c, "Próximos", new Font("Georgia-Bold", grande ? 16 : 13), COR.creme)
-  c.addSpacer(4)
-  if (!proximos.length) texto(c, "Nada marcado.", Font.systemFont(12), COR.fraco)
-  for (const e of proximos.slice(0, quantos)) {
-    const dt = e.startDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })
-    const hr = e.isAllDay ? "" : " · " + e.startDate.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-    texto(c, e.title, Font.semiboldSystemFont(12), COR.texto)
-    texto(c, dt + hr, Font.systemFont(11), COR.fraco)
+  const futuros = eventos.filter(e => e.d >= hoje)
+  if (!futuros.length) texto(c, "Nada marcado", Font.mediumSystemFont(13), C.fraco)
+  let dia = "", usado = 0
+  for (const e of futuros) {
+    const custo = 28 + (e.d !== dia ? 15 : 0)
+    if (usado + custo > espaco) break
+    usado += custo
+    if (e.d !== dia) {
+      dia = e.d
+      const p = e.d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2])
+      const nome = e.d === hoje ? "HOJE" : e.d === amanha ? "AMANHÃ" : SEMANA[x.getDay()] + ", " + p[2] + " " + MESES[p[1] - 1].slice(0, 3)
+      const r = c.addStack()
+      r.setPadding(0, 8, 0, 0)
+      texto(r, nome, Font.semiboldSystemFont(10), C.fraco)
+      c.addSpacer(3)
+    }
+    const f = c.addStack()
+    f.centerAlignContent()
+    f.backgroundColor = C.faixa
+    f.cornerRadius = 12
+    f.setPadding(4, 5, 4, 8)
+    const bola = f.addStack()
+    bola.size = new Size(16, 16)
+    bola.cornerRadius = 8
+    bola.backgroundColor = TIPO[e.k] || C.creme
+    bola.centerAlignContent()
+    texto(bola, "✓", Font.boldSystemFont(9), C.fundo)
+    f.addSpacer(6)
+    texto(f, e.t, Font.semiboldSystemFont(12), C.texto)
+    f.addSpacer()
+    if (e.h) texto(f, e.h, Font.mediumSystemFont(10), C.fraco)
     c.addSpacer(4)
   }
 }
 
 if (tam === "small") calendario(w)
-else if (grande) { calendario(w); w.addSpacer(10); lista(w, 4); w.addSpacer() }
-else {
+else if (grande) {
+  calendario(w)
+  w.addSpacer(10)
+  lista(w, 120)
+  w.addSpacer()
+} else {
   const l = w.addStack()
-  l.layoutHorizontally()
+  l.topAlignContent()
   calendario(l)
   l.addSpacer(14)
-  lista(l, 3)
-  l.addSpacer()
+  lista(l, 132)
 }
 
-w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000)
+w.refreshAfterDate = new Date(Date.now() + 20 * 60 * 1000)
 if (config.runsInWidget) Script.setWidget(w)
-else await w.presentLarge()
+else await w.presentMedium()
 Script.complete()
