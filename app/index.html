@@ -82,11 +82,19 @@ main{padding:calc(28px + var(--st)) clamp(16px,3vw,38px) 60px}
 .cal .o{opacity:.35}.cal .h{border-color:var(--cr)}.cal .s{background:#454028}
 .cal i{display:block;width:100%;height:5px;border-radius:3px;background:var(--c)}
 .kd{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mut)}.kd i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
-.st{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:18px 0}
-.st button{border-radius:8px;font-size:14px;padding:6px 2px;color:var(--mut)}.st .on{background:var(--cr);color:#17150c;border-color:var(--cr)}.st .pa{background:#454028;color:var(--cr)}
+.etp{--et:var(--cr);padding:22px 20px 18px}.fim{--et:var(--ok)}
+.eh{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}.eh h2{font-size:30px;line-height:1.15;color:var(--et);margin:2px 0 4px}
+.st{display:grid;grid-template-columns:repeat(4,1fr)}
+.st button{position:relative;flex-direction:column;gap:9px;background:none;border:0;padding:0 2px;color:var(--mut);font-size:14px;font-weight:500}
+.st i{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--p);border:1.500px solid #4a473c;transition:border-color .2s,background .2s}
+.st svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
+.st button+button:before{content:"";position:absolute;top:22px;right:calc(50% + 23px);width:calc(100% - 46px);height:2px;background:#3b382f}
+.st .pa,.st .on{color:var(--et)}.st .pa i{border-color:var(--et)}.st .on:before,.st .pa:before{background:var(--et)!important}
+.st .on{font-weight:700}.st .on i{background:var(--et);border-color:var(--et);color:#17150c;box-shadow:0 0 0 5px color-mix(in srgb,var(--et) 18%,transparent)}.st button:hover i{border-color:var(--et)}
+.mf{--et:var(--cr);display:flex;align-items:center;gap:9px;margin-top:6px;font-size:13px;color:var(--et)}.mf.fim{--et:var(--ok)}.mf>span{display:flex;gap:3px}.mf i{width:18px;height:4px;border-radius:4px;background:#45423a}.mf i.on{background:var(--et)}
 dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--ln)}dl div:last-child{border:0}dt{color:var(--mut);font-size:14px;flex:none}dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .pg{height:8px;border-radius:9px;background:var(--p2);overflow:hidden;margin:10px 0 14px}.pg i{display:block;height:100%;background:var(--cr)}
-.ck{width:44px;padding:0;border-color:#6b6654}@media(max-width:480px){.st button{font-size:13px}}.ck.on{background:var(--ok);color:#0d2012;border-color:var(--ok)}
+.ck{width:44px;padding:0;border-color:#6b6654}@media(max-width:480px){.st button{font-size:12.500px}.eh .pri{width:100%}}.ck.on{background:var(--ok);color:#0d2012;border-color:var(--ok)}
 .qa{padding:10px 0;border-bottom:1px solid var(--ln);white-space:pre-wrap;overflow-wrap:anywhere}.qa:last-child{border:0}
 dialog{border:1px solid var(--ln);border-radius:18px;padding:0;width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 24px - var(--st));background:var(--p);color:var(--ink)}
 dialog::backdrop{background:#000b}
@@ -247,6 +255,10 @@ const CAT={casamento:['Casamento','#e8a0a8'],civil:['Casamento civil','#f2bcc2']
 const tipo=e=>e.categoria==='outro'&&e.tipoOutro||cat(e.categoria)[0];
 const cat=k=>CAT[k]||CAT.outro;
 const FASE=['Confirmado','Registrado','Editando','Entregue'];
+const FIC=['<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>','<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>','<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>','<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2.500-4S12 7 12 7s0-4 2.500-4 2.500 4-2.500 4"/>'];
+const etapas=(e,i)=>{const pz=e.entrega&&i<3?`Entrega <span class="${e.entrega<hoje()?'bad':'cr'}">${quando(e.entrega)}</span>`:'',tx=[e.data?`O evento é ${quando(e.data)}`:'Data ainda não marcada','Tudo registrado, falta editar','Edição em andamento','Tudo entregue ao cliente'];if(i===0&&e.data&&e.data<hoje())tx[0]=`O evento foi ${quando(e.data)}`;
+  return`<div class="bx etp${i===3?' fim':''}"><div class="eh"><div><p class="m">${i<0?'Trabalho cancelado':`Etapa ${i+1} de 4`}</p><h2>${i<0?'Cancelado':FASE[i]}</h2><p class="m">${i<0?'Toque em uma etapa para reativar.':[tx[i],pz].filter(Boolean).join(' · ')}</p></div>${i>=0&&i<3?`<button class="pri" data-a="fase:${i+1}">${['Marcar como registrado','Começar edição','Marcar como entregue'][i]}</button>`:''}</div>
+  <div class="st" role="group" aria-label="Etapas do trabalho">${FASE.map((f,n)=>`<button class="${n===i?'on':n<i?'pa':''}" data-a="fase:${n}"${n===i?' aria-current="step"':''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${n<i||i===3?'<path d="M5 12.500l4.500 4.500L19 7.500"/>':FIC[n]}</svg></i><span>${f}</span></button>`).join('')}</div></div>`};
 const ETA=['Novo','Enviado','Negociando','Fechado','Perdido'];
 const cent=n=>Math.round(n*100)/100;
 const vivos=()=>S.eventos.filter(e=>e.status!=='Cancelado');
@@ -290,13 +302,13 @@ orcamentos(){const ab=S.orcamentos.filter(o=>!['Fechado','Perdido'].includes(o.e
 trabalhos(){if(![...FASE,'ativos','Cancelado'].includes(S.f))S.f='ativos';
   const l=S.eventos.filter(e=>S.f==='ativos'?!['Entregue','Cancelado'].includes(e.status):e.status===S.f).filter(e=>doTipo(e)&&bate(tipo(e),e.titulo,e.local,nomeC(e))).sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
   return`<div class="hd"><h1>Trabalhos</h1><button class="pri" data-a="ed:eventos">Novo trabalho</button></div>${filt([['ativos','Em andamento'],...FASE.map(x=>[x,x]),['Cancelado','Cancelado']])}${selT(S.eventos)}${busca()}
-  ${l.map(e=>`<button class="it" data-a="job:${e.id}"><span class="d">${e.data?D(e.data).getDate():'–'}<small>${e.data?nm(D(e.data),{month:'short'})+' '+e.data.slice(2,4):''}</small></span><span><b>${E(e.titulo)}</b><span class="m"><span style="color:${cat(e.categoria)[1]}">${tipo(e)}</span>${E([e.local,e.status].filter(Boolean).map(x=>' · '+x).join(''))}</span></span><span class="r">${R(e.valor)}<br>${faltaE(e)?`<span class="m" style="display:inline">falta ${R(faltaE(e))}</span>`:e.valor?'<span class="ok">quitado</span>':''}</span></button>`).join('')||vaz('Nenhum trabalho aqui.','ed:eventos','Novo trabalho')}`},
+  ${l.map(e=>`<button class="it" data-a="job:${e.id}"><span class="d">${e.data?D(e.data).getDate():'–'}<small>${e.data?nm(D(e.data),{month:'short'})+' '+e.data.slice(2,4):''}</small></span><span><b>${E(e.titulo)}</b><span class="m"><span style="color:${cat(e.categoria)[1]}">${tipo(e)}</span>${e.local?' · '+E(e.local):''}</span>${FASE.includes(e.status)?`<span class="mf${e.status==='Entregue'?' fim':''}"><span>${FASE.map((_,n)=>`<i class="${n<=FASE.indexOf(e.status)?'on':''}"></i>`).join('')}</span>${e.status}</span>`:`<span class="m bad">${E(e.status)}</span>`}</span><span class="r">${R(e.valor)}<br>${faltaE(e)?`<span class="m" style="display:inline">falta ${R(faltaE(e))}</span>`:e.valor?'<span class="ok">quitado</span>':''}</span></button>`).join('')||vaz('Nenhum trabalho aqui.','ed:eventos','Novo trabalho')}`},
 job(){const e=S.eventos.find(x=>x.id===S.id);if(!e){S.v='trabalhos';return V.trabalhos()}
   const h=hoje(),i=FASE.indexOf(e.status),t=telC(e),ps=e.parcelas||[],eq=(e.equipe||[]).map(id=>S.equipe.find(x=>x.id===id)).filter(Boolean),gs=S.despesas.filter(d=>d.eventoId===e.id),br=Object.entries(e.briefing||{}),pct=e.valor?Math.min(100,pagoE(e)/e.valor*100):0;
   const base=`*${e.titulo}*\n${e.data?`${nm(D(e.data),{weekday:'long'})}, ${fd(e.data)}`:''}${e.hi?` às ${e.hi}`:''}${e.local?`\nLocal: ${e.local}`:''}`;
   const g=e.data?`https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Maceio&text=${encodeURIComponent(e.titulo)}&location=${encodeURIComponent(e.local||'')}&details=${encodeURIComponent([nomeC(e),t].filter(Boolean).join(' '))}&dates=${gd(e)}`:'';
   return`<button class="lnk" data-a="v:trabalhos" style="margin:0 0 8px -6px">Voltar para trabalhos</button><div class="hd"><div><h1>${E(e.titulo)}</h1><p class="m">${tipo(e)}${e.status==='Cancelado'?' · Cancelado':''}</p></div><button data-a="ed:eventos:${e.id}">Editar</button></div>
-  <div class="st" aria-label="Fase do trabalho">${FASE.map((f,n)=>`<button class="${n===i?'on':n<i?'pa':''}" data-a="fase:${n}">${f}</button>`).join('')}</div>
+  ${etapas(e,i)}
   <div class="two"><div><div class="bx"><dl>${[['Tipo de evento',tipo(e)],['Cliente',nomeC(e)],['Telefone',t],['Data',e.data&&`${fd(e.data)}${e.hi?`, ${e.hi}${e.hf?' às '+e.hf:''}`:''}`],['Local',e.local],['Prazo de entrega',e.entrega&&`${fd(e.entrega)}${e.status!=='Entregue'?` (${quando(e.entrega)})`:''}`],['Equipe',eq.map(m=>m.nome).join(', ')],['Observações',e.obs]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${E(v)}</dd></div>`).join('')}</dl><div class="ac" style="margin-top:14px">${t?`<a class="b" target="_blank" rel="noopener" href="${E(wa(t,`Olá${nomeC(e)?', '+pn(nomeC(e)):''}! Passando para lembrar do nosso compromisso:\n${base}\n${S.cf.marca}`))}">Lembrar cliente</a>`:''}${eq.filter(m=>m.telefone).map(m=>`<a class="b" target="_blank" rel="noopener" href="${E(wa(m.telefone,`Oi, ${pn(m.nome)}! Lembrete do trabalho:\n${base}${e.obs?`\nObs.: ${e.obs}`:''}`))}">Avisar ${E(pn(m.nome))}</a>`).join('')}${g?`<a class="b" target="_blank" rel="noopener" href="${E(g)}">Google Agenda</a>`:''}</div></div>
   <div class="bx"><div class="bh"><h2>Briefing</h2><button class="lnk" data-a="brf">${br.length?'Editar respostas':'Preencher'}</button></div>${br.filter(x=>x[1]).map(([q,a])=>`<div class="qa"><span class="m">${E(q)}</span><br>${E(a)}</div>`).join('')||'<p class="m">Envie as perguntas ao cliente e depois cole aqui a resposta dele.</p>'}<div class="ac" style="margin-top:14px"><a class="b" target="_blank" rel="noopener" href="${E(wa(t,msgBrf(e)))}">Enviar ao cliente</a><button data-a="colar">Colar resposta</button></div></div></div>
   <div><div class="bx"><h2>Pagamento</h2>${oculto?'':`<div class="pg"><i style="width:${pct}%"></i></div>`}<p><b class="ok">${R(pagoE(e))}</b> recebido de ${R(e.valor)}</p><p class="m" style="margin-bottom:12px">Falta ${R(faltaE(e))}${semParc(e)&&ps.length?`, sendo ${R(semParc(e))} sem parcela marcada`:''}</p>
@@ -432,7 +444,7 @@ dia:d=>{S.dia=S.dia===d?null:d||null;if(S.dia)S.mes=S.dia.slice(0,7);render()},
 ed:(c,id)=>ed(c,id),
 fechar:()=>$('#dlg').close(),
 del:async()=>{const{tp,o}=cur,j=job();$('#dlg').close();if(tp==='parcela'){const p=(j.parcelas||[]).filter((_,i)=>i!==o.n);await por('eventos',{...j,parcelas:p});toast('Parcela excluída',()=>por('eventos',j))}else{if(tp==='eventos')S.v='trabalhos';await tirar(tp,o.id)}},
-fase:n=>por('eventos',{...job(),status:FASE[n]}),
+fase:n=>{const a=job();if(a.status===FASE[n])return;por('eventos',{...a,status:FASE[n]});toast('Etapa: '+FASE[n],()=>por('eventos',a))},
 pagar:(id,n)=>{const e=S.eventos.find(x=>x.id===id),p=e.parcelas.map((x,i)=>i===+n?{...x,pago:x.pago?'':hoje()}:x);por('eventos',{...e,parcelas:p});toast(p[n].pago?'Recebida hoje':'Voltou para em aberto',()=>por('eventos',e))},
 quitar:id=>{const d=S.despesas.find(x=>x.id===id);por('despesas',{...d,pago:d.pago?'':hoje()});toast(d.pago?'Voltou para em aberto':'Paga hoje',()=>por('despesas',d))},
 parc:n=>{const j=job();n===''?abrir('parcela',{valor:semParc(j),venc:hoje()}):abrir('parcela',j.parcelas[n],{n:+n,del:true})},
