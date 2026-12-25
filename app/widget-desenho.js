@@ -152,7 +152,8 @@ function lista(onde, espaco) {
 async function telaBloqueio() {
   const branco = new Color("#ffffff"), hora = doisD(agora.getHours()) + ":" + doisD(agora.getMinutes())
   const a = eventos.find(e => e.d > hoje || (e.d === hoje && (!e.h || e.h >= hora)))
-  const soMarca = modo === "bloqueio-marca" || String(args.widgetParameter || "").trim().toLowerCase() === "marca"
+  const soLogo = modo === "bloqueio-logo"
+  const soMarca = soLogo || modo === "bloqueio-marca" || String(args.widgetParameter || "").trim().toLowerCase() === "marca"
   const p = a ? a.d.split("-").map(Number) : null
   const sem = a ? SEMANA[new Date(p[0], p[1] - 1, p[2]).getDay()] : ""
   const dia = !a ? "" : a.d === hoje ? "HOJE" : a.d === amanha ? "AMANHÃ" : sem + ", " + p[2] + " " + MESES[p[1] - 1].slice(0, 3)
@@ -174,6 +175,12 @@ async function telaBloqueio() {
       im.centerAlignImage()
     }
     if (a && !soMarca) texto(w, a.d === hoje ? "HOJE" : sem + " " + p[2], Font.boldSystemFont(11), branco).centerAlignText()
+    return
+  }
+  if (soLogo && marca) {
+    const im = w.addImage(marca)
+    im.imageSize = new Size(68, 68)
+    im.centerAlignImage()
     return
   }
   const l = w.addStack()
