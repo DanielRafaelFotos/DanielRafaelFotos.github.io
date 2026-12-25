@@ -146,37 +146,58 @@ function lista(onde, espaco) {
   }
 }
 
-// Tela de bloqueio: só o próximo evento, em branco, porque o iPhone aplica a cor dele.
-function telaBloqueio() {
-  const hora = doisD(agora.getHours()) + ":" + doisD(agora.getMinutes())
-  const prox = eventos.filter(e => e.d > hoje || (e.d === hoje && (!e.h || e.h >= hora)))
-  const branco = new Color("#ffffff"), a = prox[0]
-  const dia = e => {
-    if (e.d === hoje) return "HOJE"
-    if (e.d === amanha) return "AMANHÃ"
-    const p = e.d.split("-").map(Number)
-    return SEMANA[new Date(p[0], p[1] - 1, p[2]).getDay()] + ", " + p[2] + " " + MESES[p[1] - 1].slice(0, 3)
-  }
+// Tela de bloqueio: a marca e o próximo evento, em branco, porque o iPhone aplica a cor dele.
+// Em Parameter, "marca" mostra só a marca.
+async function telaBloqueio() {
+  const branco = new Color("#ffffff"), hora = doisD(agora.getHours()) + ":" + doisD(agora.getMinutes())
+  const a = eventos.find(e => e.d > hoje || (e.d === hoje && (!e.h || e.h >= hora)))
+  const soMarca = String(args.widgetParameter || "").trim().toLowerCase() === "marca"
+  const p = a ? a.d.split("-").map(Number) : null
+  const sem = a ? SEMANA[new Date(p[0], p[1] - 1, p[2]).getDay()] : ""
+  const dia = !a ? "" : a.d === hoje ? "HOJE" : a.d === amanha ? "AMANHÃ" : sem + ", " + p[2] + " " + MESES[p[1] - 1].slice(0, 3)
+  let marca = null
+  try {
+    const f = fm.joinPath(fm.libraryDirectory(), "drfilms-marca-branca.png")
+    if (!fm.fileExists(f)) fm.writeImage(f, await new Request("https://danielrafaelfotos.github.io/app/marca-branca.png").loadImage())
+    marca = fm.readImage(f)
+  } catch (e) {}
   if (tam === "accessoryInline") {
-    w.addText(a ? dia(a) + (a.h ? " " + a.h : "") + " · " + a.t : "Nada marcado")
-  } else if (tam === "accessoryCircular") {
-    w.addAccessoryWidgetBackground = true
-    const p = a ? a.d.split("-").map(Number) : null
-    const cima = texto(w, a ? (a.d === hoje ? "HOJE" : SEMANA[new Date(p[0], p[1] - 1, p[2]).getDay()]) : "LIVRE", Font.semiboldSystemFont(11), branco)
-    cima.centerAlignText()
-    texto(w, a ? String(p[2]) : "–", Font.boldSystemFont(22), branco).centerAlignText()
-  } else if (!a) {
-    texto(w, "DR FILMS", Font.semiboldSystemFont(12), branco)
-    texto(w, "Nada marcado", Font.mediumSystemFont(14), branco)
-  } else {
-    texto(w, dia(a) + (a.h ? " · " + a.h : ""), Font.semiboldSystemFont(12), branco).textOpacity = 0.8
-    texto(w, a.t, Font.boldSystemFont(15), branco).minimumScaleFactor = 0.7
-    const b = prox[1]
-    texto(w, b ? dia(b) + ": " + b.t : "Depois, nada marcado", Font.mediumSystemFont(12), branco).textOpacity = 0.8
+    w.addText(soMarca ? "Daniel Rafael Films" : a ? dia + (a.h ? " " + a.h : "") + " · " + a.t : "Daniel Rafael Films")
+    return
   }
+  if (tam === "accessoryCircular") {
+    w.addAccessoryWidgetBackground = true
+    if (marca) {
+      const im = w.addImage(marca)
+      im.imageSize = soMarca || !a ? new Size(46, 46) : new Size(32, 32)
+      im.centerAlignImage()
+    }
+    if (a && !soMarca) texto(w, a.d === hoje ? "HOJE" : sem + " " + p[2], Font.boldSystemFont(11), branco).centerAlignText()
+    return
+  }
+  const l = w.addStack()
+  l.centerAlignContent()
+  if (marca) {
+    const im = l.addImage(marca)
+    im.imageSize = new Size(50, 50)
+    l.addSpacer(8)
+  }
+  const c = l.addStack()
+  c.layoutVertically()
+  if (soMarca || !a) {
+    texto(c, "Daniel Rafael", new Font("Georgia-Bold", 15), branco).minimumScaleFactor = 0.7
+    texto(c, soMarca ? "FILMS" : "Agenda livre", Font.semiboldSystemFont(12), branco).textOpacity = 0.8
+  } else {
+    texto(c, dia + (a.h ? " · " + a.h : ""), Font.semiboldSystemFont(11), branco).textOpacity = 0.8
+    c.addSpacer(1)
+    const t = texto(c, a.t, Font.boldSystemFont(14), branco)
+    t.lineLimit = 2
+    t.minimumScaleFactor = 0.75
+  }
+  l.addSpacer()
 }
 
-if (bloqueio) telaBloqueio()
+if (bloqueio) await telaBloqueio()
 else if (tam === "small") calendario(w)
 else if (grande) {
   calendario(w)
