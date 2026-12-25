@@ -94,6 +94,24 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:500;color:var(--wh);font-s
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:10px;padding-bottom:36px}.grid button:nth-child(3n+2){top:0}.grid button:nth-child(2n){top:36px}}
 .more{text-align:center;margin-top:44px}
 
+/* Disponibilidade */
+.agenda .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;align-items:center}
+.agenda .txt p{max-width:440px}
+.leg{display:flex;gap:26px;margin-top:26px;font-size:13px}.leg span{display:flex;align-items:center;gap:9px}
+.leg i{width:16px;height:16px;border-radius:50%;border:1px solid var(--gold)}.leg .r i{border-color:#3a3a3a;background:#242424}
+.cx{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--bg2)}
+.mt{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.mt b{font:500 30px/1.1 'Cormorant Garamond',serif;color:var(--wh)}
+.mt b::first-letter{text-transform:uppercase}
+.mt button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--gold);font-size:22px;line-height:1;cursor:pointer}.mt button:disabled{opacity:.25;cursor:default}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.dias small{font-size:11px;letter-spacing:.08em;color:#9c9c9c;padding:6px 0}
+.dias button{width:100%;max-width:52px;aspect-ratio:1;margin:auto;padding:0;border-radius:50%;border:1px solid rgba(239,231,191,.4);background:none;color:var(--wh);font:500 15px Montserrat,sans-serif;cursor:pointer;transition:.2s}
+.dias button:hover:enabled,.dias .sel{background:var(--gold);color:#0a0a0a;border-color:var(--gold)}
+.dias button:disabled{cursor:default;border-color:transparent;color:#5c5c5c}.dias .r:disabled{background:#1d1d1d;color:#8d8d8d;text-decoration:line-through}
+.dias button:focus-visible,.mt button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.esc{border-top:1px solid var(--line);margin-top:20px;padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:70px}.esc p{color:var(--wh);font-size:15px}
+@media(max-width:900px){.agenda .wrap{grid-template-columns:1fr;gap:36px}.cx{padding:20px 14px}.dias{gap:4px}.esc .btn{width:100%;justify-content:center}}
+
 /* Chamada */
 .callout{background:var(--gold);color:#1a1a1a;text-align:center;padding:100px 28px}
 .callout .eyebrow{color:#1a1a1a;justify-content:center}.callout .eyebrow::before,.callout .eyebrow::after{background:#1a1a1a;content:"";width:38px;height:1px}
@@ -196,6 +214,18 @@ footer .links a:hover{color:var(--gold)}
     </div>
   </section>
 
+  <section class="agenda" id="disponibilidade">
+    <div class="wrap reveal">
+      <div class="txt">
+        <div class="eyebrow">Disponibilidade</div>
+        <h2>Sua data está livre?</h2>
+        <p>Escolha o dia do seu evento e me chame no WhatsApp. A data só fica reservada depois que a gente confirma juntos.</p>
+        <div class="leg"><span><i></i>Livre</span><span class="r"><i></i>Reservado</span></div>
+      </div>
+      <div class="cx" id="cal" aria-live="polite"></div>
+    </div>
+  </section>
+
   <div class="callout">
     <div class="eyebrow" id="c-eyebrow"></div>
     <h2 id="c-title"></h2>
@@ -266,7 +296,7 @@ else{$('brand').appendChild(el('span','brand-text',C.marca.nome||''))}
 
 // Menu
 const nav=$('nav');
-[['#inicio',C.menu.inicio],['#fotografias',C.menu.fotos],['#contato',C.menu.contato]].forEach(([h,t])=>{const a=el('a',null,t);a.href=h;nav.appendChild(a)});
+[['#inicio',C.menu.inicio],['#fotografias',C.menu.fotos],['#disponibilidade','Datas'],['#contato',C.menu.contato]].forEach(([h,t])=>{const a=el('a',null,t);a.href=h;nav.appendChild(a)});
 const nb=el('a','btn-nav',C.menu.botao||'WhatsApp');nb.href=wa(C.contato.mensagem_whatsapp);nb.target='_blank';nb.rel='noopener';nav.appendChild(nb);
 $('burger').onclick=()=>nav.classList.toggle('open');
 nav.addEventListener('click',e=>{if(e.target.tagName==='A')nav.classList.remove('open')});
@@ -319,6 +349,32 @@ const go=d=>{cur=(cur+d+fotos.length)%fotos.length;show()};
 lb.querySelector('.x').onclick=closeLb;lb.querySelector('.p').onclick=()=>go(-1);lb.querySelector('.n').onclick=()=>go(1);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
 document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+
+// Disponibilidade: o banco devolve só os dias ocupados, sem nome nem tipo de evento
+(async()=>{
+  const cx=$('cal'),n2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+n2(d.getMonth()+1)+'-'+n2(d.getDate());
+  const botao=(t,m)=>{const a=el('a','btn fill',t);a.href=wa(m);a.target='_blank';a.rel='noopener';return a};
+  const linha=(t,b)=>{const e=el('div','esc');e.appendChild(el('p',null,t));if(b)e.appendChild(b);return e};
+  cx.appendChild(el('p',null,'Carregando as datas…'));let oc;
+  try{const k=new AbortController();setTimeout(()=>k.abort(),12000);
+    const r=await fetch('https://fjrjkukfpwlawftscgil.supabase.co/rest/v1/rpc/dias_ocupados',{method:'POST',signal:k.signal,headers:{'Content-Type':'application/json',apikey:'sb_publishable_AykST1YsiXlZomHPE-PrQA_Ugl--2pP'},body:'{}'});
+    oc=await r.json();if(!r.ok||!Array.isArray(oc))throw 0;oc=new Set(oc)}
+  catch(e){cx.textContent='';const l=linha('Não deu para carregar as datas agora. Me chame que eu confirmo para você.',botao('Consultar data','Olá Daniel, vim pelo site e queria saber se você tem uma data livre.'));l.style.cssText='border:0;margin:0;padding:0';cx.appendChild(l);return}
+  const hj=new Date(),h0=iso(hj);let m=0,sel='';
+  const des=()=>{const p=new Date(hj.getFullYear(),hj.getMonth()+m,1),a=p.getFullYear(),b=p.getMonth();cx.textContent='';
+    const t=el('div','mt'),v=(x,r,d,o)=>{const q=el('button',null,x);q.type='button';q.setAttribute('aria-label',r);q.disabled=o;q.onclick=()=>{m+=d;sel='';des();cx.querySelector('.mt button:'+(d<0?'first':'last')+'-child').focus({preventScroll:true})};return q};
+    t.append(v('‹','Mês anterior',-1,m===0),el('b',null,p.toLocaleDateString('pt-BR',{month:'long'})+' '+a),v('›','Próximo mês',1,m===24));cx.appendChild(t);
+    const g=el('div','dias');['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(x=>g.appendChild(el('small',null,x)));
+    for(let i=0;i<p.getDay();i++)g.appendChild(el('span'));
+    for(let d=1,u=new Date(a,b+1,0).getDate();d<=u;d++){const k=a+'-'+n2(b+1)+'-'+n2(d),r=oc.has(k),q=el('button',r?'r':k===sel?'sel':'',d);q.type='button';q.disabled=r||k<h0;
+      q.setAttribute('aria-label',new Date(a,b,d).toLocaleDateString('pt-BR',{day:'numeric',month:'long'})+(r?', reservado':k<h0?', já passou':', livre'));if(k===sel)q.setAttribute('aria-pressed','true');
+      q.onclick=()=>{sel=k;des();cx.querySelector('.sel').focus({preventScroll:true})};g.appendChild(q)}
+    cx.appendChild(g);
+    if(sel){const d=new Date(a,b,+sel.slice(8)),x=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+      cx.appendChild(linha(x[0].toUpperCase()+x.slice(1)+' está livre.',botao('Consultar esta data','Olá Daniel, vim pelo site e queria saber sobre a data '+d.toLocaleDateString('pt-BR')+' ('+d.toLocaleDateString('pt-BR',{weekday:'long'})+').')))}
+    else cx.appendChild(linha('Toque em um dia livre para consultar.'))};
+  des();
+})();
 
 // Chamada
 $('c-eyebrow').textContent=C.chamada.etiqueta;$('c-title').textContent=C.chamada.titulo;$('c-text').textContent=C.chamada.texto;
