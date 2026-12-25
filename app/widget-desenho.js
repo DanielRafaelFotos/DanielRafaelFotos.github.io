@@ -50,7 +50,8 @@ const MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULH
 const SEMANA = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"]
 const cheios = new Set(eventos.map(e => e.d))
 
-const tam = config.widgetFamily || "medium"
+const modo = typeof MODO === "string" ? MODO : ""
+const tam = config.widgetFamily || (modo ? "accessoryRectangular" : "medium")
 const grande = tam === "large" || tam === "extraLarge"
 const w = new ListWidget()
 const bloqueio = tam.startsWith("accessory")
@@ -151,7 +152,7 @@ function lista(onde, espaco) {
 async function telaBloqueio() {
   const branco = new Color("#ffffff"), hora = doisD(agora.getHours()) + ":" + doisD(agora.getMinutes())
   const a = eventos.find(e => e.d > hoje || (e.d === hoje && (!e.h || e.h >= hora)))
-  const soMarca = String(args.widgetParameter || "").trim().toLowerCase() === "marca"
+  const soMarca = modo === "bloqueio-marca" || String(args.widgetParameter || "").trim().toLowerCase() === "marca"
   const p = a ? a.d.split("-").map(Number) : null
   const sem = a ? SEMANA[new Date(p[0], p[1] - 1, p[2]).getDay()] : ""
   const dia = !a ? "" : a.d === hoje ? "HOJE" : a.d === amanha ? "AMANHÃ" : sem + ", " + p[2] + " " + MESES[p[1] - 1].slice(0, 3)
@@ -214,5 +215,6 @@ else if (grande) {
 
 w.refreshAfterDate = new Date(Date.now() + 20 * 60 * 1000)
 if (config.runsInWidget) Script.setWidget(w)
+else if (bloqueio) await w.presentAccessoryRectangular()
 else await w.presentMedium()
 Script.complete()
