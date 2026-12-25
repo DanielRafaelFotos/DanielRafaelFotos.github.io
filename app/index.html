@@ -106,6 +106,7 @@ dialog::backdrop{background:#000b}
 .ps{margin:0;padding:18px 18px 22px 40px}.ps li{margin-bottom:20px;padding-left:4px}.ps li::marker{color:var(--cr);font-weight:700}.ps p{margin-bottom:9px}.ps .m{margin:9px 0 0}
 .sy{font-size:13px;color:var(--mut)}#nav>.sy{margin:auto 12px 4px}
 body.pt #app{display:block}body.pt #nav{display:none}#pt{max-width:380px;margin:6vh auto 0;display:grid;gap:14px;text-align:center}#pt img{width:104px;margin:0 auto -4px}#pt h2{color:var(--mut);font-size:23px}#pt div{text-align:left}#pt .cr{min-height:1.5em;font-size:15px}
+body.sw{background:#0a0a0a}body.sw #app{display:block;max-width:none}body.sw #nav{display:none}body.sw main{padding:0}body.sw.pt main{padding:0 16px 24px}body.sw #pt{margin-top:16px}
 @media(max-width:820px){#nav>.sy{display:none}}
 </style>
 </head>
@@ -326,6 +327,8 @@ const diaW=d=>{const n=dif(d);return n===0?'Hoje':n===1?'Amanhã':nm(D(d),{weekd
 const htmlW=()=>{W.mes||=hoje().slice(0,7);const h=hoje(),l=W.dia?itens(W.dia,W.dia):itens(h,maisD(h,120)).slice(0,12);let u='';
   return`<div><div class="wt"><img src="${new URL('../favicon-daniel.png',location.href)}" alt=""><b>${nm(D(W.mes+'-01'),{month:'long'})}</b><button data-a="wmes:-1" aria-label="Mês anterior">‹</button><button data-a="wmes:1" aria-label="Próximo mês">›</button></div><div class="cal">${DS}${grade(W.mes,W.dia).replaceAll('data-a="dia:','data-a="wdia:')}</div></div><div class="wl">${l.map(x=>`${x.d!==u?(u=x.d,`<p>${diaW(x.d)}</p>`):''}<button data-a="${E(x.a)}"><i style="--c:${COR[x.k]}">✓</i><span>${E(x.t)}</span>${x.h?`<small>${E(x.h)}</small>`:''}</button>`).join('')||'<p>Nada marcado</p>'}${W.dia?'<button class="lnk" data-a="wdia:">Ver próximos</button>':''}</div>`};
 const desW=()=>{if(pw)pw.document.getElementById('w').innerHTML=htmlW()};
+const soW=!noClaude&&new URLSearchParams(location.search).has('widget');
+if(soW){document.title='Calendário DR Films';if(outerWidth>820||outerHeight>560)try{resizeTo(700,430)}catch(x){}setInterval(()=>S.pronto&&render(),60000)}
 const eCel=/iPhone|iPad|Android/.test(navigator.userAgent);
 function addW(){if(!eCel){if(podeFixar)fixar();else toast('Abra o app no Chrome ou no Edge para fixar o widget');return}
   if(!eIOS){toast('O widget da tela inicial funciona no iPhone. No Android, use o ícone do app.');return}
@@ -351,6 +354,7 @@ const msgBrf=e=>{const o=`Olá${nomeC(e)?', '+pn(nomeC(e)):''}! Para deixar tudo
 const cobr=e=>{const p=(e.parcelas||[]).filter(p=>!p.pago).sort((a,b)=>(a.venc||'9').localeCompare(b.venc||'9'))[0];return`Olá${nomeC(e)?', '+pn(nomeC(e)):''}! Tudo bem? Passando para lembrar da parcela de *${R(p.valor)}* de *${e.titulo}*${p.venc?`, com vencimento em *${fd(p.venc)}*`:''}. Se já pagou, pode desconsiderar.\n${S.cf.marca}`};
 
 function render(){if(modoCli||!S.pronto)return;document.body.classList.toggle('pt',!!PT[porta]);if(PT[porta]){$('#nav').innerHTML='';$('#v').innerHTML=telaP();avisoP='';return}
+  if(soW){document.body.classList.add('sw');$('#nav').innerHTML='';$('#v').innerHTML=`<div class="wdg">${htmlW()}</div>`;return}
   const on=S.v==='job'?'trabalhos':S.v,mob=NAV.find(n=>n[0]===on)?.[2]?'mais':on;
   $('#nav').innerHTML=`<div class="lg"><img src="../favicon-daniel.png" alt="">Daniel Rafael Films</div>${NAV.map(([k,t,x])=>`<button class="${x?'dk ':''}${k===on?'on':''}" data-a="v:${k}">${ic(k)}${t}</button>`).join('')}<button class="mb ${mob==='mais'?'on':''}" data-a="v:mais">${ic('mais')}Mais</button>${noClaude?'':`<span class="sy">${E(estado)}</span>`}`;
   const f=document.activeElement?.id==='busca'?document.activeElement.selectionStart:null;
@@ -440,7 +444,7 @@ copW:async()=>{if(!codW){pegaW();toast('Carregando o código. Toque de novo.');r
 inst:async()=>{inst?.prompt();await inst?.userChoice;inst=null;render()},
 demo:()=>{$('#ts').hidden=true;S.demo=!S.demo;if(S.demo){S._r={cf:S.cf};for(const c of COL)S._r[c]=S[c];exemplo()}else{for(const c of COL)S[c]=S._r[c];S.cf=S._r.cf}ir('inicio')}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[k,...a]=b.dataset.a.split(':');A[k]?.(...a)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[k,...a]=b.dataset.a.split(':');if(soW&&/^(job|ed|v)$/.test(k)){open('./?ir='+encodeURIComponent(k==='job'?b.dataset.a:'v:'+(a[0]==='orcamentos'?'orcamentos':'agenda')),'drfilms-app');return}A[k]?.(...a)});
 document.addEventListener('input',e=>{if(e.target.id==='busca'){S.q=e.target.value;render()}});
 document.addEventListener('change',e=>{if(e.target.id==='ftipo'){S.tp=e.target.value;render()}});
 document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;
