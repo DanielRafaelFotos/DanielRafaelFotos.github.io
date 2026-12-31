@@ -250,6 +250,38 @@ window.CONTENT = {
       {
         "src": "fotos/mwxvyk640-img-8615.jpg",
         "alt": ""
+      },
+      {
+        "src": "fotos/myc4l7a40-ana-paula-valney-pre-wedding-114.jpg",
+        "alt": ""
+      },
+      {
+        "src": "fotos/myc4la641-ana-paula-valney-pre-wedding-217.jpg",
+        "alt": ""
+      },
+      {
+        "src": "fotos/myc4lbr82-ana-paula-valney-pre-wedding-35.jpg",
+        "alt": ""
+      },
+      {
+        "src": "fotos/myc4ldps3-ana-paula-valney-pre-wedding-36.jpg",
+        "alt": ""
+      },
+      {
+        "src": "fotos/myc4lg8f4-ana-paula-valney-pre-wedding-164.jpg",
+        "alt": ""
+      },
+      {
+        "src": "fotos/myc4lhyi5-ana-paula-valney-pre-wedding-165.jpg",
+        "alt": ""
+      },
+      {
+        "src": "fotos/myc4lj9z6-ana-paula-valney-pre-wedding-171.jpg",
+        "alt": ""
+      },
+      {
+        "src": "fotos/myc4lklz7-ana-paula-valney-pre-wedding-203.jpg",
+        "alt": ""
       }
     ]
   },
