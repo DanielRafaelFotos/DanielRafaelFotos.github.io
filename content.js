@@ -252,11 +252,11 @@ window.CONTENT = {
         "alt": ""
       },
       {
-        "src": "fotos/myc4l7a40-ana-paula-valney-pre-wedding-114.jpg",
+        "src": "fotos/myc4la641-ana-paula-valney-pre-wedding-217.jpg",
         "alt": ""
       },
       {
-        "src": "fotos/myc4la641-ana-paula-valney-pre-wedding-217.jpg",
+        "src": "fotos/myc4l7a40-ana-paula-valney-pre-wedding-114.jpg",
         "alt": ""
       },
       {
